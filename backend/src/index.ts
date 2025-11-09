@@ -6,6 +6,8 @@ import cors from "cors";
 import authRoutes from "./routes/auth.routes.js";
 import courseRoutes from "./routes/course.routes.js";
 import evaluationRoutes from "./routes/evaluation.routes.js";
+import assignmentRoutes from "./routes/assignment.routes.js";
+import submissionRoutes from "./routes/submission.routes.js";
 import { authMiddleware } from "./middleware/auth.middleware.js";
 import { errorHandler } from "./middleware/error.middleware.js";
 
@@ -111,6 +113,8 @@ app.use(
 // Routes
 app.use("/auth", authRoutes);
 app.use("/courses", authMiddleware, courseRoutes);
+app.use("/assignments", assignmentRoutes);
+app.use("/submissions", submissionRoutes);
 app.use("/evaluate", evaluationRoutes); // register evaluation routes
 
 // Health check

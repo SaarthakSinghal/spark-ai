@@ -18,14 +18,13 @@ model User {
   mfaSecret     String?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
-  
+
   // Relations
   coordinatedCourses Course[] @relation("coordinator")
   teacherSections    TeacherSection[]
   submissions        Submission[]
-  
+
   @@index([email])
-  @@index([role])
 }
 
 
@@ -163,12 +162,11 @@ model Submission {
   feedback      String?
   submittedAt   DateTime  @default(now())
   evaluatedAt   DateTime?
-  createdAt     DateTime  @default(now())
+  createdAt     DateTime  @updatedAt
   updatedAt     DateTime  @updatedAt
-  
+
   @@unique([assignmentId, studentId])
   @@index([assignmentId])
   @@index([studentId])
-  @@index([status])
 }
 
