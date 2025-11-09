@@ -1,0 +1,69 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:16-alpine
+    container_name: spark_lms_db
+    environment:
+      POSTGRES_USER: spark_user
+      POSTGRES_PASSWORD: spark_password_change_me
+      POSTGRES_DB: spark_lms
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U spark_user"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Backend Service
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: spark_lms_backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://spark_user:spark_password_change_me@postgres:5432/spark_lms
+      SESSION_SECRET: ${SESSION_SECRET:-change-me-in-production}
+      JUDGE0_API_URL: http://judge0:2358
+      PORT: 3001
+    ports:
+      - "3001:3001"
+    volumes:
+      - ./backend:/app
+    command: npm run dev
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3001/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Judge0 Service
+  judge0:
+    image: judge0/judge0:latest
+    container_name: spark_lms_judge0
+    ports:
+      - "2358:2358"
+    environment:
+      RAILS_ENV: production
+      JUDGE0_HOMEPAGE: true
+      CHECK_TIMEOUT: 10
+      RUN_TIMEOUT: 15
+      MEMORY_LIMIT: 128000
+    volumes:
+      - judge0_data:/judge0
+
+volumes:
+  postgres_data:
+  judge0_data:
+
+networks:
+  default:
+    name: spark_lms_network

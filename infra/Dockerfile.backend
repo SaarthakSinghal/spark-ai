@@ -1,0 +1,18 @@
+FROM node:20-alpine
+
+WORKDIR /app
+
+# Copy backend files
+COPY backend/package.json backend/package-lock.json ./
+RUN npm ci --only=production
+
+COPY backend/src ./src
+COPY backend/tsconfig.json ./
+COPY backend/prisma ./prisma
+
+# Build TypeScript
+RUN npm run build
+
+# Run migrations and start
+EXPOSE 3001
+CMD ["npm", "start"]
