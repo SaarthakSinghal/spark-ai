@@ -28,6 +28,7 @@ export default function SignupPage() {
     setLoading(true)
 
     try {
+      console.log("going to submit the data");
       await signup(formData.email, formData.username, formData.password, formData.fullName, formData.role)
     } catch (err: any) {
       setError(err.message)

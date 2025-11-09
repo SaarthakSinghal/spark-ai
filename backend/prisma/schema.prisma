@@ -3,8 +3,8 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider = "sqlite"
+  url      = "file:./dev.db"
 }
 
 model User {
@@ -13,7 +13,7 @@ model User {
   username      String    @unique
   passwordHash  String
   fullName      String
-  role          UserRole
+  role          String
   mfaEnabled    Boolean   @default(false)
   mfaSecret     String?
   createdAt     DateTime  @default(now())
@@ -28,12 +28,6 @@ model User {
   @@index([role])
 }
 
-enum UserRole {
-  ADMIN
-  COORDINATOR
-  TEACHER
-  STUDENT
-}
 
 model Course {
   id            String    @id @default(cuid())
@@ -41,12 +35,12 @@ model Course {
   name          String
   description   String?
   coordinatorId String
-  coordinator   User      @relation("coordinator", fields: [coordinatorId], references: [id], onDelete: SetNull)
+  coordinator   User      @relation("coordinator", fields: [coordinatorId], references: [id], onDelete: Cascade)
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
-  
+
   sections      Section[]
-  
+
   @@index([coordinatorId])
 }
 
@@ -73,10 +67,10 @@ model Subject {
   section       Section   @relation(fields: [sectionId], references: [id], onDelete: Cascade)
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
-  
-  teacherSection TeacherSection?
+
+  teacherSections TeacherSection[]
   assignments    Assignment[]
-  
+
   @@unique([sectionId, code])
   @@index([sectionId])
 }
@@ -111,7 +105,7 @@ model Assignment {
   id            String    @id @default(cuid())
   title         String
   description   String
-  type          AssignmentType
+  type          String
   subjectId     String
   subject       Subject   @relation(fields: [subjectId], references: [id], onDelete: Cascade)
   dueDate       DateTime
@@ -126,11 +120,6 @@ model Assignment {
   @@index([dueDate])
 }
 
-enum AssignmentType {
-  CODE
-  MCQ
-  DOCUMENT
-}
 
 model MCQQuestion {
   id            String    @id @default(cuid())
@@ -169,7 +158,7 @@ model Submission {
   studentId     String
   student       User      @relation(fields: [studentId], references: [id], onDelete: Cascade)
   content       String    // Code, MCQ answers, or document URL
-  status        SubmissionStatus @default(PENDING)
+  status        String @default("PENDING")
   grade         Float?
   feedback      String?
   submittedAt   DateTime  @default(now())
@@ -183,8 +172,3 @@ model Submission {
   @@index([status])
 }
 
-enum SubmissionStatus {
-  PENDING
-  EVALUATED
-  RETURNED
-}
