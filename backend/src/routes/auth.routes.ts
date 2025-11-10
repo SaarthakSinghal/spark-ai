@@ -11,5 +11,6 @@ router.post("/logout", authMiddleware, authControllers.logout)
 router.post("/mfa/setup", authMiddleware, authControllers.setupMFA)
 router.post("/mfa/enable", authMiddleware, authControllers.enableMFA)
 router.get("/me", authMiddleware, authControllers.getCurrentUser)
+router.put("/username", authMiddleware, authControllers.updateUsername)
 
 export default router

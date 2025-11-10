@@ -62,7 +62,7 @@ export function PricingSection() {
           {plans.map((plan, idx) => (
             <Card
               key={idx}
-              className={`p-8 ${plan.popular ? 'border-orange-600 border-2 relative' : 'border-slate-200'}`}
+              className={`p-8 flex flex-col h-full ${plan.popular ? 'border-orange-600 border-2 relative' : 'border-slate-200'}`}
             >
               {plan.popular && (
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2">
@@ -79,7 +79,7 @@ export function PricingSection() {
                   <span className="text-xl text-slate-600 ml-1">{plan.period}</span>
                 </div>
               </div>
-              <ul className="space-y-3 mb-8">
+              <ul className="space-y-3 mb-8 flex-grow">
                 {plan.features.map((feature, featureIdx) => (
                   <li key={featureIdx} className="flex items-center text-slate-600">
                     <Check className="w-5 h-5 text-green-600 mr-3 flex-shrink-0" />

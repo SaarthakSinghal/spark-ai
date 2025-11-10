@@ -133,4 +133,39 @@ export const authControllers = {
       res.status(400).json({ error: err.message });
     }
   },
+
+  async updateUsername(req: Request, res: Response) {
+    try {
+      const userId = req.session.userId;
+
+      if (!userId) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+
+      const { username } = req.body;
+
+      if (!username || typeof username !== "string") {
+        return res.status(400).json({ error: "Username is required" });
+      }
+
+      if (username.trim().length < 3) {
+        return res.status(400).json({ error: "Username must be at least 3 characters" });
+      }
+
+      const updatedUser = await authService.updateUsername(userId, username.trim());
+
+      res.json({
+        success: true,
+        user: {
+          id: updatedUser.id,
+          email: updatedUser.email,
+          username: updatedUser.username,
+          fullName: updatedUser.fullName,
+          role: updatedUser.role,
+        },
+      });
+    } catch (err: any) {
+      res.status(400).json({ error: err.message });
+    }
+  },
 };

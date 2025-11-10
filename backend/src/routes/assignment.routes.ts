@@ -5,7 +5,7 @@ import {
   roleMiddleware,
 } from "../middleware/auth.middleware.js";
 
-const router = Router();
+const router: Router = Router();
 
 // All routes require authentication
 router.use(authMiddleware);

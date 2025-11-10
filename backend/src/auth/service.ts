@@ -75,4 +75,24 @@ export const authService = {
 
     return verifyMFAToken(user.mfaSecret, token)
   },
+
+  async updateUsername(userId: string, newUsername: string): Promise<User> {
+    const existingUser = await prisma.user.findFirst({
+      where: {
+        username: newUsername,
+        NOT: { id: userId },
+      },
+    })
+
+    if (existingUser) {
+      throw new Error("Username is already taken")
+    }
+
+    const user = await prisma.user.update({
+      where: { id: userId },
+      data: { username: newUsername },
+    })
+
+    return user
+  },
 }

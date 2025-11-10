@@ -23,12 +23,12 @@ export function Footer() {
             <h4 className="font-semibold mb-4">Product</h4>
             <ul className="space-y-2 text-sm text-slate-400">
               <li>
-                <a href="#" className="hover:text-white transition">
+                <a href="#features" className="hover:text-white transition">
                   Features
                 </a>
               </li>
               <li>
-                <a href="#" className="hover:text-white transition">
+                <a href="#pricing" className="hover:text-white transition">
                   Pricing
                 </a>
               </li>
@@ -45,7 +45,7 @@ export function Footer() {
             <h4 className="font-semibold mb-4">Resources</h4>
             <ul className="space-y-2 text-sm text-slate-400">
               <li>
-                <a href="#" className="hover:text-white transition">
+                <a href="#docs" className="hover:text-white transition">
                   Documentation
                 </a>
               </li>
