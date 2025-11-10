@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react"
 import { useRouter } from "next/navigation"
 import { logger } from "./logger"
-import { apiGet, apiPost } from "./api"
+import { apiGet, apiPost, getCsrfToken, clearCsrfToken } from "./api"
 import { useToast } from "@/components/toast"
 import * as toastModule from "@/components/toast"
 
@@ -49,6 +49,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (response.success && response.data) {
           logger.info("User is authenticated", response.data, "AuthProvider")
           setUser(response.data)
+          // Fetch CSRF token after authentication
+          await getCsrfToken()
           addToast(toastModule.createToast.success("Authenticated", "Welcome back!"))
         } else {
           logger.info("User is not authenticated", response.error, "AuthProvider")
@@ -94,6 +96,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       setUser(data.user)
+      // Fetch CSRF token after successful login
+      await getCsrfToken()
       addToast(toastModule.createToast.success("Login Successful", `Welcome back!`))
       logger.info("Redirecting to dashboard", undefined, "AuthProvider-login")
       router.push("/dashboard")
@@ -133,6 +137,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       setUser(data.user)
+      // Fetch CSRF token after successful signup
+      await getCsrfToken()
       addToast(toastModule.createToast.success("Account Created", "Welcome to Spark LMS!"))
       router.push("/dashboard")
     } catch (err: any) {
@@ -168,6 +174,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       if (userResponse.success && userResponse.data) {
         setUser(userResponse.data)
+        // Fetch CSRF token after MFA verification
+        await getCsrfToken()
         addToast(toastModule.createToast.success("Verification Successful", "Welcome!"))
         logger.info("User fetched after MFA", userResponse.data, "AuthProvider-verifyMFA")
         router.push("/dashboard")
@@ -248,6 +256,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       setUser(null)
       setMfaRequired(false)
+      // Clear CSRF token on logout
+      clearCsrfToken()
       addToast(toastModule.createToast.success("Logged Out", "See you soon!"))
       router.push("/")
     } catch (err: any) {
@@ -255,6 +265,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Still clear user data even if API call fails
       setUser(null)
       setMfaRequired(false)
+      clearCsrfToken()
       addToast(toastModule.createToast.warning("Logged Out", "You have been signed out"))
       router.push("/")
     }

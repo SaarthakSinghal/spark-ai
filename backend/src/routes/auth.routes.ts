@@ -2,7 +2,7 @@ import { Router } from "express"
 import { authControllers } from "../auth/controllers.js"
 import { authMiddleware } from "../middleware/auth.middleware.js"
 
-const router = Router()
+const router: Router = Router()
 
 router.post("/signup", authControllers.signup)
 router.post("/login", authControllers.login)

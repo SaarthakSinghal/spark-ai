@@ -1,8 +1,6 @@
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "../lib/prisma";
 import { judge0Service } from "./judge0.service.js";
 import { mcqService } from "./mcq.service.js";
-
-const prisma = new PrismaClient();
 
 export const submissionService = {
   async createSubmission(
@@ -62,13 +60,18 @@ export const submissionService = {
     code: string,
     testCases: Array<{ input: string; expectedOutput: string }>
   ) {
+    console.log(`[SERVICE] Starting code evaluation for submission ${submissionId}`);
+
     const languageId =
       judge0Service.languageIds[
         language as keyof typeof judge0Service.languageIds
       ];
     if (!languageId) {
+      console.error(`[SERVICE] Unsupported language: ${language}`);
       throw new Error(`Unsupported language: ${language}`);
     }
+
+    console.log(`[SERVICE] Language ID: ${languageId}, Test cases: ${testCases.length}`);
 
     try {
       const result = await judge0Service.evaluateCode(
@@ -77,10 +80,14 @@ export const submissionService = {
         testCases
       );
 
+      console.log(`[SERVICE] Code evaluation result:`, result);
+
       const grade = result.score;
       const feedback = `Passed ${result.passedTests}/${
         result.totalTests
       } test cases. Score: ${grade.toFixed(2)}%`;
+
+      console.log(`[SERVICE] Updating submission ${submissionId} with grade: ${grade}, feedback: ${feedback}`);
 
       await prisma.submission.update({
         where: { id: submissionId },
@@ -91,8 +98,12 @@ export const submissionService = {
         },
       });
 
+      console.log(`[SERVICE] ✅ Successfully evaluated code submission ${submissionId}`);
+
       return { grade, feedback, details: result };
     } catch (err: any) {
+      console.error(`[SERVICE] ❌ Code evaluation error for submission ${submissionId}:`, err);
+
       const feedback = `Evaluation error: ${err.message}`;
       await prisma.submission.update({
         where: { id: submissionId },
@@ -111,15 +122,22 @@ export const submissionService = {
     userAnswers: Record<string, string>,
     assignmentId: string
   ) {
+    console.log(`[SERVICE] Starting MCQ evaluation for submission ${submissionId}, assignment ${assignmentId}`);
+    console.log(`[SERVICE] User answers:`, userAnswers);
+
     try {
       const result = await mcqService.evaluateMCQSubmission(
         assignmentId,
         userAnswers
       );
 
+      console.log(`[SERVICE] MCQ evaluation result:`, result);
+
       const feedback = `Correct: ${result.correct}/${
         result.total
       }. Score: ${result.score.toFixed(2)}%`;
+
+      console.log(`[SERVICE] Updating submission ${submissionId} with grade: ${result.score}, feedback: ${feedback}`);
 
       await prisma.submission.update({
         where: { id: submissionId },
@@ -130,8 +148,12 @@ export const submissionService = {
         },
       });
 
+      console.log(`[SERVICE] ✅ Successfully evaluated MCQ submission ${submissionId}`);
+
       return { grade: result.score, feedback, details: result };
     } catch (err: any) {
+      console.error(`[SERVICE] ❌ MCQ evaluation error for submission ${submissionId}:`, err);
+
       const feedback = `Evaluation error: ${err.message}`;
       await prisma.submission.update({
         where: { id: submissionId },

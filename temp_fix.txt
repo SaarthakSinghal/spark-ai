@@ -1,0 +1,3 @@
+                      {assignment.type === "CODE" && "Code is being evaluated..."}
+                      {assignment.type === "MCQ" && "Quiz is being evaluated..."}
+                      {assignment.type === "DOCUMENT" && "Document is being processed..."}

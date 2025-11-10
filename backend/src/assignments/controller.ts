@@ -1,8 +1,6 @@
 import type { Request, Response } from "express";
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "../lib/prisma";
 import { z } from "zod";
-
-const prisma = new PrismaClient();
 
 const createAssignmentSchema = z.object({
   title: z.string().min(1),
@@ -85,7 +83,7 @@ export const assignmentController = {
 
         // Create MCQ questions if provided
         if (input.mcqQuestions && input.mcqQuestions.length > 0) {
-          await tx.mcqQuestion.createMany({
+          await tx.mCQQuestion.createMany({
             data: input.mcqQuestions.map((q) => ({
               assignmentId: newAssignment.id,
               question: q.question,
@@ -355,6 +353,34 @@ export const assignmentController = {
       res.json({ success: true });
     } catch (err: any) {
       res.status(400).json({ error: err.message });
+    }
+  },
+
+  async getAssignmentTestCases(req: Request, res: Response) {
+    try {
+      const assignment = await prisma.assignment.findUnique({
+        where: { id: req.params.id },
+        include: {
+          codeTestCases: true,
+          mcqQuestions: true,
+        },
+      });
+
+      if (!assignment) {
+        return res.status(404).json({ error: "Assignment not found" });
+      }
+
+      // Return only test cases for code assignments
+      if (assignment.type !== "CODE") {
+        return res.status(400).json({ error: "This is not a code assignment" });
+      }
+
+      res.json({
+        testCases: assignment.codeTestCases,
+        type: assignment.type,
+      });
+    } catch (err: any) {
+      res.status(500).json({ error: err.message });
     }
   },
 };

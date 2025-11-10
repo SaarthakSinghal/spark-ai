@@ -44,6 +44,13 @@ export async function getCsrfToken(): Promise<string | null> {
   }
 }
 
+/**
+ * Clears the cached CSRF token
+ */
+export function clearCsrfToken(): void {
+  csrfToken = null;
+}
+
 const DEFAULT_ERROR_MESSAGES: Record<number, string> = {
   400: "Bad request - please check your input",
   401: "Unauthorized - please sign in",

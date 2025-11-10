@@ -2,7 +2,7 @@ import { Router } from "express"
 import { courseController } from "../courses/controller.js"
 import { roleMiddleware } from "../middleware/auth.middleware.js"
 
-const router = Router()
+const router: Router = Router()
 
 // Only coordinators and admins can manage courses
 router.post("/", roleMiddleware(["ADMIN", "COORDINATOR"]), courseController.createCourse)

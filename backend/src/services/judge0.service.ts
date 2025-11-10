@@ -1,8 +1,11 @@
 import { env } from "../config/env.js"
 
+export interface Judge0SubmissionToken {
+  token: string
+}
+
 export interface Judge0SubmissionResponse {
-  id: number
-  status_id: number
+  token: string
   status: { id: number; description: string }
   compile_output: string | null
   run_output: string | null
@@ -10,8 +13,9 @@ export interface Judge0SubmissionResponse {
   stdout: string | null
   stderr: string | null
   exit_code: number | null
-  cpu_time: string
+  time: string
   memory: number
+  message: string | null
 }
 
 export interface EvaluationResult {
@@ -25,7 +29,7 @@ export interface EvaluationResult {
 }
 
 export const judge0Service = {
-  async submitCode(language_id: number, source_code: string, stdin = ""): Promise<Judge0SubmissionResponse> {
+  async submitCode(language_id: number, source_code: string, stdin = ""): Promise<Judge0SubmissionToken> {
     const response = await fetch(`${env.JUDGE0_API_URL}/submissions`, {
       method: "POST",
       headers: {
@@ -44,11 +48,11 @@ export const judge0Service = {
     }
 
     const data = await response.json()
-    return data
+    return data as unknown as Judge0SubmissionToken
   },
 
-  async getSubmission(submissionId: number): Promise<Judge0SubmissionResponse> {
-    const response = await fetch(`${env.JUDGE0_API_URL}/submissions/${submissionId}?base64_encoded=false`, {
+  async getSubmission(token: string): Promise<Judge0SubmissionResponse> {
+    const response = await fetch(`${env.JUDGE0_API_URL}/submissions/${token}?base64_encoded=false`, {
       headers: env.JUDGE0_API_KEY ? { "X-Auth-Token": env.JUDGE0_API_KEY } : {},
     })
 
@@ -56,7 +60,7 @@ export const judge0Service = {
       throw new Error("Failed to fetch submission")
     }
 
-    return response.json()
+    return response.json() as unknown as Judge0SubmissionResponse
   },
 
   async evaluateCode(
@@ -69,18 +73,20 @@ export const judge0Service = {
 
     for (const testCase of testCases) {
       try {
+        // Submit code and get token
         const submission = await this.submitCode(language_id, source_code, testCase.input)
 
-        // Poll for result
-        let result = submission
+        // Poll for result using the token
+        let result = await this.getSubmission(submission.token)
         let attempts = 0
-        while ((result.status_id === 1 || result.status_id === 2) && attempts < 10) {
+        // Status ID 1 = In Queue, 2 = Processing
+        while ((result.status.id === 1 || result.status.id === 2) && attempts < 10) {
           await new Promise((resolve) => setTimeout(resolve, 500))
-          result = await this.getSubmission(result.id)
+          result = await this.getSubmission(submission.token)
           attempts++
         }
 
-        const output = (result.stdout || "").trim()
+        const output = (result.stdout || result.run_output || "").trim()
         const expected = testCase.expectedOutput.trim()
         const passed = output === expected
 
@@ -91,7 +97,7 @@ export const judge0Service = {
           passed,
           output,
           expected,
-          error: result.stderr || result.compile_output,
+          error: result.stderr || result.compile_output || result.runtime_error,
         })
       } catch (err) {
         results.push({

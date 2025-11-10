@@ -1,4 +1,4 @@
-import { PrismaClient } from "@prisma/client"
+import { prisma } from "../lib/prisma";
 
 export interface MCQEvaluationResult {
   correct: number
@@ -12,14 +12,16 @@ export interface MCQEvaluationResult {
   }>
 }
 
-const prisma = new PrismaClient()
-
 export const mcqService = {
   async evaluateMCQSubmission(assignmentId: string, userAnswers: Record<string, string>): Promise<MCQEvaluationResult> {
+    console.log(`[MCQ-SERVICE] Evaluating MCQ submission for assignment ${assignmentId}`);
+
     // Fetch all MCQ questions for this assignment
-    const questions = await prisma.mcqQuestion.findMany({
+    const questions = await prisma.mCQQuestion.findMany({
       where: { assignmentId },
     })
+
+    console.log(`[MCQ-SERVICE] Fetched ${questions.length} questions`);
 
     let correctCount = 0
     const answers = []
@@ -27,6 +29,8 @@ export const mcqService = {
     for (const question of questions) {
       const userAnswer = userAnswers[question.id] || ""
       const isCorrect = userAnswer === question.correctAnswer
+
+      console.log(`[MCQ-SERVICE] Question ${question.id}: user answered "${userAnswer}", correct is "${question.correctAnswer}", isCorrect: ${isCorrect}`);
 
       if (isCorrect) correctCount++
 
@@ -40,6 +44,8 @@ export const mcqService = {
 
     const total = questions.length
     const score = (correctCount / total) * 100
+
+    console.log(`[MCQ-SERVICE] Evaluation complete: ${correctCount}/${total} correct, score: ${score}`);
 
     return {
       correct: correctCount,
@@ -62,7 +68,7 @@ export const mcqService = {
   ) {
     return Promise.all(
       questions.map((q, index) =>
-        prisma.mcqQuestion.create({
+        prisma.mCQQuestion.create({
           data: {
             assignmentId,
             question: q.question,
@@ -79,7 +85,7 @@ export const mcqService = {
   },
 
   async getMCQQuestions(assignmentId: string) {
-    return prisma.mcqQuestion.findMany({
+    return prisma.mCQQuestion.findMany({
       where: { assignmentId },
       orderBy: { orderIndex: "asc" },
       select: {
@@ -95,7 +101,7 @@ export const mcqService = {
   },
 
   async getMCQQuestionsWithAnswers(assignmentId: string) {
-    return prisma.mcqQuestion.findMany({
+    return prisma.mCQQuestion.findMany({
       where: { assignmentId },
       orderBy: { orderIndex: "asc" },
     })

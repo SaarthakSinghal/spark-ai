@@ -8,25 +8,22 @@ datasource db {
 }
 
 model User {
-  id            String    @id @default(cuid())
-  email         String    @unique
-  username      String    @unique
-  passwordHash  String
-  fullName      String
-  role          String
-  mfaEnabled    Boolean   @default(false)
-  mfaSecret     String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-
-  // Relations
-  coordinatedCourses Course[] @relation("coordinator")
-  teacherSections    TeacherSection[]
+  id                 String           @id @default(cuid())
+  email              String           @unique
+  username           String           @unique
+  passwordHash       String
+  fullName           String
+  role               String
+  mfaEnabled         Boolean          @default(false)
+  mfaSecret          String?
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+  coordinatedCourses Course[]         @relation("coordinator")
   submissions        Submission[]
+  teacherSections    TeacherSection[]
 
   @@index([email])
 }
-
 
 model Course {
   id            String    @id @default(cuid())
@@ -34,139 +31,133 @@ model Course {
   name          String
   description   String?
   coordinatorId String
-  coordinator   User      @relation("coordinator", fields: [coordinatorId], references: [id], onDelete: Cascade)
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
-
+  coordinator   User      @relation("coordinator", fields: [coordinatorId], references: [id], onDelete: Cascade)
   sections      Section[]
 
   @@index([coordinatorId])
 }
 
 model Section {
-  id            String    @id @default(cuid())
-  code          String
-  courseId      String
-  course        Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-  
-  subjects      Subject[]
-  students      Student[]
-  
+  id        String    @id @default(cuid())
+  code      String
+  courseId  String
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  course    Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  students  Student[]
+  subjects  Subject[]
+
   @@unique([courseId, code])
   @@index([courseId])
 }
 
 model Subject {
-  id            String    @id @default(cuid())
-  code          String
-  name          String
-  sectionId     String
-  section       Section   @relation(fields: [sectionId], references: [id], onDelete: Cascade)
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-
+  id              String           @id @default(cuid())
+  code            String
+  name            String
+  sectionId       String
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  assignments     Assignment[]
+  section         Section          @relation(fields: [sectionId], references: [id], onDelete: Cascade)
   teacherSections TeacherSection[]
-  assignments    Assignment[]
 
   @@unique([sectionId, code])
   @@index([sectionId])
 }
 
 model TeacherSection {
-  id            String    @id @default(cuid())
-  teacherId     String
-  teacher       User      @relation(fields: [teacherId], references: [id], onDelete: Cascade)
-  subjectId     String
-  subject       Subject   @relation(fields: [subjectId], references: [id], onDelete: Cascade)
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-  
+  id        String   @id @default(cuid())
+  teacherId String
+  subjectId String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  subject   Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  teacher   User     @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+
   @@unique([teacherId, subjectId])
   @@index([teacherId])
   @@index([subjectId])
 }
 
 model Student {
-  id            String    @id @default(cuid())
-  userId        String
-  sectionId     String
-  section       Section   @relation(fields: [sectionId], references: [id], onDelete: Cascade)
-  enrolledAt    DateTime  @default(now())
-  
+  id         String   @id @default(cuid())
+  userId     String
+  sectionId  String
+  enrolledAt DateTime @default(now())
+  section    Section  @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+
   @@unique([userId, sectionId])
   @@index([userId])
   @@index([sectionId])
 }
 
 model Assignment {
-  id            String    @id @default(cuid())
+  id            String         @id @default(cuid())
   title         String
   description   String
   type          String
   subjectId     String
-  subject       Subject   @relation(fields: [subjectId], references: [id], onDelete: Cascade)
   dueDate       DateTime
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-  
-  submissions   Submission[]
-  mcqQuestions  MCQQuestion[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  subject       Subject        @relation(fields: [subjectId], references: [id], onDelete: Cascade)
   codeTestCases CodeTestCase[]
-  
+  mcqQuestions  MCQQuestion[]
+  submissions   Submission[]
+
   @@index([subjectId])
   @@index([dueDate])
 }
 
-
 model MCQQuestion {
-  id            String    @id @default(cuid())
+  id            String     @id @default(cuid())
   assignmentId  String
-  assignment    Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
   question      String
   optionA       String
   optionB       String
   optionC       String
   optionD       String
-  correctAnswer String    // A, B, C, or D
+  correctAnswer String
   orderIndex    Int
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-  
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  assignment    Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+
   @@index([assignmentId])
 }
 
 model CodeTestCase {
-  id            String    @id @default(cuid())
-  assignmentId  String
-  assignment    Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
-  input         String
+  id             String     @id @default(cuid())
+  assignmentId   String
+  input          String
   expectedOutput String
-  description   String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-  
+  description    String?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+  assignment     Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+
   @@index([assignmentId])
 }
 
 model Submission {
-  id            String    @id @default(cuid())
-  assignmentId  String
-  assignment    Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
-  studentId     String
-  student       User      @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  content       String    // Code, MCQ answers, or document URL
-  status        String @default("PENDING")
-  grade         Float?
-  feedback      String?
-  submittedAt   DateTime  @default(now())
-  evaluatedAt   DateTime?
-  createdAt     DateTime  @updatedAt
-  updatedAt     DateTime  @updatedAt
+  id           String     @id @default(cuid())
+  assignmentId String
+  studentId    String
+  content      String
+  status       String     @default("PENDING")
+  grade        Float?
+  feedback     String?
+  submittedAt  DateTime   @default(now())
+  evaluatedAt  DateTime?
+  createdAt    DateTime   @updatedAt
+  updatedAt    DateTime   @updatedAt
+  student      User       @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  assignment   Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
 
   @@unique([assignmentId, studentId])
   @@index([assignmentId])
   @@index([studentId])
 }
-

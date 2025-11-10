@@ -4,7 +4,7 @@ import { mcqService } from "../services/mcq.service.js"
 import { authMiddleware, roleMiddleware } from "../middleware/auth.middleware.js"
 import { z } from "zod"
 
-const router = Router()
+const router: Router = Router()
 
 // Evaluate code submission (teacher only)
 router.post(

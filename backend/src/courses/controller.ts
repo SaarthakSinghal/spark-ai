@@ -1,8 +1,6 @@
 import type { Request, Response } from "express"
-import { PrismaClient } from "@prisma/client"
+import { prisma } from "../lib/prisma";
 import { z } from "zod"
-
-const prisma = new PrismaClient()
 
 const createCourseSchema = z.object({
   code: z.string().min(1),

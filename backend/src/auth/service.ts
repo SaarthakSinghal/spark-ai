@@ -1,9 +1,8 @@
+import { prisma } from "../lib/prisma";
 import { PrismaClient, type User, type UserRole } from "@prisma/client"
 import { hashPassword, verifyPassword } from "./hash.js"
 import { generateMFASecret, verifyMFAToken } from "./mfa.js"
 import type { SignupInput, LoginInput } from "./schemas.js"
-
-const prisma = new PrismaClient()
 
 export const authService = {
   async signup(input: SignupInput): Promise<User> {

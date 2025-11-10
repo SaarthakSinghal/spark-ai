@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { apiGet } from "@/lib/api";
 import { useToast } from "@/components/toast";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3002";
 
@@ -25,6 +26,8 @@ interface Assignment {
     id: string;
     status: string;
     grade?: number;
+    submittedAt?: string;
+    feedback?: string;
   } | null;
   submissions?: Array<{
     id: string;
@@ -37,7 +40,9 @@ export default function AssignmentsPage() {
   const router = useRouter();
   const { addToast } = useToast();
   const [assignments, setAssignments] = useState<Assignment[]>([]);
+  const [submissions, setSubmissions] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState("assignments");
 
   useEffect(() => {
     const fetchAssignments = async () => {
@@ -98,72 +103,153 @@ export default function AssignmentsPage() {
           <p className="text-slate-600">View and submit assignments</p>
         </div>
 
-        {assignments.length === 0 ? (
-          <Card className="p-12 text-center bg-white">
-            <FileText className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-            <h3 className="text-lg font-semibold text-slate-900 mb-2">
-              No assignments yet
-            </h3>
-            <p className="text-slate-600">
-              You don't have any assignments at the moment.
-            </p>
-          </Card>
-        ) : (
-          <div className="space-y-4">
-            {assignments.map((assignment) => (
-              <Card
-                key={assignment.id}
-                className="p-6 hover:shadow-lg transition-shadow bg-white"
-              >
-                <div className="flex items-start justify-between">
-                  <div className="flex gap-4">
-                    <div className="w-12 h-12 rounded-lg bg-orange-100 flex items-center justify-center flex-shrink-0">
-                      <FileText className="w-6 h-6 text-orange-600" />
-                    </div>
-                    <div>
-                      <h3 className="text-lg font-semibold text-slate-900">
-                        {assignment.title}
-                      </h3>
-                      <p className="text-slate-600 mt-1">
-                        {assignment.subject?.name ||
-                          assignment.subject?.code ||
-                          "No subject"}
-                      </p>
-                      <div className="flex gap-4 mt-3 text-sm">
-                        <span className="text-slate-600">
-                          📅 {formatDate(assignment.dueDate)}
-                        </span>
-                        <span
-                          className={
-                            assignment.submission?.status === "EVALUATED"
-                              ? "text-green-600"
-                              : assignment.submission?.status === "PENDING"
-                              ? "text-yellow-600"
-                              : "text-slate-600"
-                          }
-                        >
-                          {assignment.submission?.status === "EVALUATED"
-                            ? `✓ Evaluated (${assignment.submission.grade}%)`
-                            : assignment.submission?.status === "PENDING"
-                            ? "⏳ Pending evaluation"
-                            : "📝 Not submitted"}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                  <Button
-                    onClick={() =>
-                      router.push(`/dashboard/assignments/${assignment.id}`)
-                    }
-                    className="bg-orange-600 hover:bg-orange-700"
-                  >
-                    {assignment.submission ? "View" : "Submit"}
-                  </Button>
-                </div>
+        <Tabs defaultValue="assignments" className="w-full">
+          <TabsList className="grid w-full max-w-md grid-cols-2">
+            <TabsTrigger value="assignments">Assignments</TabsTrigger>
+            <TabsTrigger value="submissions">My Submissions</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="assignments" className="mt-6">
+            {assignments.length === 0 ? (
+              <Card className="p-12 text-center bg-white">
+                <FileText className="w-16 h-16 text-slate-300 mx-auto mb-4" />
+                <h3 className="text-lg font-semibold text-slate-900 mb-2">
+                  No assignments yet
+                </h3>
+                <p className="text-slate-600">
+                  You don't have any assignments at the moment.
+                </p>
               </Card>
-            ))}
-          </div>
-        )}
+            ) : (
+              <div className="space-y-4">
+                {assignments.map((assignment) => (
+                  <Card
+                    key={assignment.id}
+                    className="p-6 hover:shadow-lg transition-shadow bg-white"
+                  >
+                    <div className="flex items-start justify-between">
+                      <div className="flex gap-4">
+                        <div className="w-12 h-12 rounded-lg bg-orange-100 flex items-center justify-center flex-shrink-0">
+                          <FileText className="w-6 h-6 text-orange-600" />
+                        </div>
+                        <div>
+                          <h3 className="text-lg font-semibold text-slate-900">
+                            {assignment.title}
+                          </h3>
+                          <p className="text-slate-600 mt-1">
+                            {assignment.subject?.name ||
+                              assignment.subject?.code ||
+                              "No subject"}
+                          </p>
+                          <div className="flex gap-4 mt-3 text-sm">
+                            <span className="text-slate-600">
+                              📅 {formatDate(assignment.dueDate)}
+                            </span>
+                            <span
+                              className={
+                                assignment.submission?.status === "EVALUATED"
+                                  ? "text-green-600"
+                                  : assignment.submission?.status === "PENDING"
+                                  ? "text-yellow-600"
+                                  : "text-slate-600"
+                              }
+                            >
+                              {assignment.submission?.status === "EVALUATED"
+                                ? `✓ Evaluated (${assignment.submission.grade}%)`
+                                : assignment.submission?.status === "PENDING"
+                                ? "⏳ Pending evaluation"
+                                : "📝 Not submitted"}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                      <Button
+                        onClick={() =>
+                          router.push(`/dashboard/assignments/${assignment.id}`)
+                        }
+                        className="bg-orange-600 hover:bg-orange-700"
+                      >
+                        {assignment.submission ? "View" : "Submit"}
+                      </Button>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </TabsContent>
+
+          <TabsContent value="submissions" className="mt-6">
+            {assignments.filter(a => a.submission).length === 0 ? (
+              <Card className="p-12 text-center bg-white">
+                <FileText className="w-16 h-16 text-slate-300 mx-auto mb-4" />
+                <h3 className="text-lg font-semibold text-slate-900 mb-2">
+                  No submissions yet
+                </h3>
+                <p className="text-slate-600">
+                  You haven't submitted any assignments yet.
+                </p>
+              </Card>
+            ) : (
+              <div className="space-y-4">
+                {assignments
+                  .filter(a => a.submission)
+                  .map((assignment) => (
+                    <Card
+                      key={assignment.id}
+                      className="p-6 hover:shadow-lg transition-shadow bg-white"
+                    >
+                      <div className="flex items-start justify-between">
+                        <div className="flex gap-4">
+                          <div className="w-12 h-12 rounded-lg bg-blue-100 flex items-center justify-center flex-shrink-0">
+                            <FileText className="w-6 h-6 text-blue-600" />
+                          </div>
+                          <div>
+                            <h3 className="text-lg font-semibold text-slate-900">
+                              {assignment.title}
+                            </h3>
+                            <p className="text-slate-600 mt-1">
+                              {assignment.subject?.name ||
+                                assignment.subject?.code ||
+                                "No subject"}
+                            </p>
+                            <div className="flex gap-4 mt-3 text-sm">
+                              <span className="text-slate-600">
+                                📅 Submitted: {assignment.submission!.submittedAt ? new Date(assignment.submission!.submittedAt).toLocaleDateString() : 'N/A'}
+                              </span>
+                              <span
+                                className={
+                                  assignment.submission!.status === "EVALUATED"
+                                    ? "text-green-600"
+                                    : "text-yellow-600"
+                                }
+                              >
+                                {assignment.submission!.status === "EVALUATED"
+                                  ? `✓ Graded: ${assignment.submission!.grade}%`
+                                  : "⏳ Pending evaluation"}
+                              </span>
+                              {assignment.submission!.feedback && (
+                                <span className="text-slate-600">
+                                  💬 {assignment.submission!.feedback}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                        <Button
+                          onClick={() =>
+                            router.push(`/dashboard/assignments/${assignment.id}`)
+                          }
+                          variant="outline"
+                        >
+                          View
+                        </Button>
+                      </div>
+                    </Card>
+                  ))}
+              </div>
+            )}
+          </TabsContent>
+        </Tabs>
       </div>
     );
   }
@@ -185,7 +271,10 @@ export default function AssignmentsPage() {
             </h1>
             <p className="text-slate-600">Create and manage assignments</p>
           </div>
-          <Button className="bg-orange-600 hover:bg-orange-700 gap-2">
+          <Button
+            className="bg-orange-600 hover:bg-orange-700 gap-2"
+            onClick={() => router.push("/dashboard/assignments/create")}
+          >
             <Plus className="w-4 h-4" /> New Assignment
           </Button>
         </div>
@@ -199,7 +288,10 @@ export default function AssignmentsPage() {
             <p className="text-slate-600 mb-4">
               Create your first assignment to get started.
             </p>
-            <Button className="bg-orange-600 hover:bg-orange-700 gap-2">
+            <Button
+              className="bg-orange-600 hover:bg-orange-700 gap-2"
+              onClick={() => router.push("/dashboard/assignments/create")}
+            >
               <Plus className="w-4 h-4" /> Create Assignment
             </Button>
           </Card>

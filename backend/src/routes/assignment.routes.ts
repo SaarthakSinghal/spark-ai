@@ -37,4 +37,11 @@ router.delete(
   assignmentController.deleteAssignment
 );
 
+// Get assignment test cases (for code editor)
+router.get(
+  "/:id/test-cases",
+  roleMiddleware(["STUDENT", "TEACHER", "ADMIN"]),
+  assignmentController.getAssignmentTestCases
+);
+
 export default router;
